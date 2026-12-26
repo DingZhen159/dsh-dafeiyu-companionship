@@ -8,8 +8,9 @@
   `sessionId` 标准 props；可见舞台通过 `createPortal` 挂到 `document.body`，在 dock 里只留一个
   `display:none` 的测量标记。用 `ResizeObserver` + resize/scroll 监听在窗口、侧栏、草稿高度
   变化时重新锚定；没有 `[data-composer-seat]` 时退回 dock 内联显示。
-- 悬浮模式宽度跟随 composer 卡片（上限 520px），文本区自动收缩；给文本加半透明底以提高在
-  对话内容上方的可读性。
+- 悬浮模式宽度跟随 composer 卡片（上限 520px），文本区自动收缩（最小 56px）；给文本加
+  半透明底以提高在对话内容上方的可读性；舞台 `pointer-events: none`，只有鱼、投喂、`⋯`
+  接收点击，不挡聊天内容的点击。
 - 英文/中文 meta 描述、README、DEVELOPMENT 与常见报错同步更新。
 
 ## 0.1.0 — 2026-12-26
