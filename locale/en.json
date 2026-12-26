@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "dsh-companionship",
+    "description": "A desk pet under the composer that reads the current session (running commands, editing, reading, thinking, waiting for you) and switches its action. While idle it invents its own routines: bubbles, patrols, daydreaming, sneaking rice, practice coding, cheering itself on, or stretching. It also logs today's finished shifts and longest overtime. Data stays in this browser; no network requests."
+  }
+}

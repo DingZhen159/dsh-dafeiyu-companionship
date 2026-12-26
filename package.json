@@ -1,0 +1,62 @@
+{
+  "name": "dsh-dafeiyu-companionship",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "dsh-companionship：输入框下方的值班大肥鱼：读取当前会话是在跑命令、改文件、查资料、思考还是等你回话并切换动作；待机时会自己吐泡泡、巡游、发呆、偷吃白饭、练手、自嗨或伸懒腰。",
+  "license": "MIT",
+  "author": "DingZhen159",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DingZhen159/dsh-dafeiyu-companionship.git"
+  },
+  "homepage": "https://github.com/DingZhen159/dsh-dafeiyu-companionship#readme",
+  "bugs": {
+    "url": "https://github.com/DingZhen159/dsh-dafeiyu-companionship/issues"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "plugin",
+    "decoration",
+    "pet",
+    "fish",
+    "idle"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.png"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.png",
+    "assets",
+    "src",
+    "scripts",
+    "README.md",
+    "DEVELOPMENT.md",
+    "CHANGELOG.md",
+    "THIRD_PARTY_NOTICES.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-session-status",
+        "@deepseek-ai/dsh-client-ui-chat",
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    }
+  }
+}
