@@ -43,7 +43,9 @@ for token, value in assets.items():
 
 header = """/**
  * dsh-companionship — dsh-companionship
- * A session-aware desk pet living in the conversation composer dock.
+ * A session-aware desk pet that floats just above the conversation composer.
+ * It registers in the composer dock slot for session standard props, then
+ * portals its stage to document.body and anchors it to [data-composer-seat].
  *
  * Character artwork: RYANFFY/deepseek-dafeiyu-pet (character Dafeiyu, CC BY-NC-SA 4.0).
  * Action clips: luweiyabo/dsh-whale-pet (CC BY-NC-SA 4.0).
@@ -61,7 +63,7 @@ window.__ModuleLoader__.load({
     const { createPortal } = require('react-dom')
     const h = React.createElement
     const { Fragment } = React
-    const { useEffect, useRef, useState } = React
+    const { useEffect, useLayoutEffect, useRef, useState } = React
 
     const NS = 'fatfishDuty'
     const zh = %s

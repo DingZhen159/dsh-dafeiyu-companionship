@@ -2,11 +2,18 @@
 
 `dsh-companionship` 是 DSH 插件包 `dsh-dafeiyu-companionship` 的显示名。
 一个为 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 写的大肥鱼陪伴插件：
-输入框下方坐着一只大肥鱼，会读当前会话在做什么并换动作，没人派活时还会自己找事做。
+输入框上方悬浮着一只大肥鱼，会读当前会话在做什么并换动作，没人派活时还会自己找事做。
 源码与 Release：[DingZhen159/dsh-dafeiyu-companionship](https://github.com/DingZhen159/dsh-dafeiyu-companionship)
 
 > 和 `@local/dsh-fatfish-tank`（大肥鱼小窝）是两个独立插件，可分别安装。
-> 同时启用两只鱼会并排占两格；只想用这个版本时，把旧插件停用即可。
+> 同时启用两只鱼时，旧插件占输入框下方的 dock，本插件悬浮在输入框上方；只想用这个版本时，
+> 把旧插件停用即可。
+
+插件仍注册在 `conversation.composer.dock` 里，因为只有这个槽位提供 `useSessionStatus`、
+`useChat` 和 `sessionId` 标准 props；但可见的舞台通过 `createPortal` 挂到 `document.body`，
+用 `position: fixed` 锚定在 `[data-composer-seat]` 上沿、左侧内缩 3%（最多 28px），
+所以它浮在输入框上方，不占用输入框下方的状态行，也不会和 usage 胶囊挤在一起。
+在首页/hero 等没有 `[data-composer-seat]` 的情况下会退回 dock 内联显示。
 
 ## 功能
 
@@ -90,21 +97,21 @@
 ### 方式 A：GitHub Release 安装包
 
 最新 Release 见 [Releases](https://github.com/DingZhen159/dsh-dafeiyu-companionship/releases/latest)。
-附件只有 `dsh-dafeiyu-companionship-0.1.0.tgz`（npm 包格式，根目录为 `package/`）和 `SHA256SUMS.txt`：
+附件只有 `dsh-dafeiyu-companionship-0.2.0.tgz`（npm 包格式，根目录为 `package/`）和 `SHA256SUMS.txt`：
 
 ```powershell
-dsh plugin --profile desktop add "https://github.com/DingZhen159/dsh-dafeiyu-companionship/releases/download/v0.1.0/dsh-dafeiyu-companionship-0.1.0.tgz"
+dsh plugin --profile desktop add "https://github.com/DingZhen159/dsh-dafeiyu-companionship/releases/download/v0.2.0/dsh-dafeiyu-companionship-0.2.0.tgz"
 ```
 
 ### 方式 B：本地目录 / GUI
 
 - 打开 **设置 → 插件 → 添加插件**，选择本目录 `dsh-dafeiyu-companionship`；
 - 或 `plugin_manager` 的 `install_bundle`，`target` 填本目录绝对路径；
-- 安装后在插件列表里确认 **dsh-companionship** 已启用，打开任意会话，输入框下方就会出现；
+- 安装后在插件列表里确认 **dsh-companionship** 已启用，打开任意会话，输入框上方就会出现；
   若列表里还有旧插件（`@local/dsh-fatfish-tank` 或重命名前的包），按需要停用/移除。
 
 本机 `desktop` profile 安装结果：安装器返回 `application: restart-required`
-（`restartReason: unmanaged-plugin`）；`dsh-dafeiyu-companionship@0.1.0` 已加入 profile 依赖并
+（`restartReason: unmanaged-plugin`）；`dsh-dafeiyu-companionship@0.2.0` 已加入 profile 依赖并
 链接到本目录，重命名前的 `dsh-dafeiyucompany` 和 `@local/dsh-fatfish-duty` 已从 profile
 依赖/bundle 选择中移除，旧插件 `@local/dsh-fatfish-tank` 保持停用。**重启一次 DSH 桌面应用后**，
 新包才会以 `id: dafeiyu-companionship` 注册到 `conversation.composer.dock`。
@@ -149,9 +156,10 @@ node --check client.js
   “干活中”，但旧宿主可能直接报错。升级 DSH 或换带这些 props 的版本。
 - **视频不显示 / 黑底**：透明动作是 VP9 WebM；Safari 等不支持时会退回静态 PNG + CSS 特效。
   `prefers-reduced-motion: reduce` 时禁用视频与 CSS 动画；页面隐藏时也回退静态图。
-- **宽度**：根节点在宽屏约 448 px（宠物 116 + 文本 210 + 投喂 78 + `⋯` 26 + 间距 18）；
-  窗口 ≤1240 px 文本收至 164 px，≤1000 px 收至 122 px。极窄的宿主 dock 仍可能挤压相邻胶囊
-  （本次无浏览器控制，未实测实际换行）。
+- **宽度**：悬浮舞台宽约 448 px（宠物 116 + 文本 210 + 投喂 78 + `⋯` 26 + 间距 18），
+  但会限制在 `[data-composer-seat]` 宽度减去左右内缩（最多 520 px）内；文本区自动收缩，
+  最小 56 px。极窄窗口下文字会被截断（带省略号），不会把输入框撑开。舞台本身
+  `pointer-events: none`，只有鱼、投喂、`⋯` 接收点击，不会挡住后面聊天内容的点击。
 - **安装时报 `ERR_PNPM_UNEXPECTED_STORE` 或 `ERR_PNPM_UNEXPECTED_VIRTUAL_STORE`**：
   profile 的 `node_modules/.modules.yaml` 记录的 pnpm store / 虚拟 store 路径与当前实际路径
   不一致（常见于 profile 经 junction/盘符迁移，或全局 pnpm 版本/配置变更）。处理：把
@@ -163,8 +171,11 @@ node --check client.js
 - **列表里出现两只鱼**：旧插件 `@local/dsh-fatfish-tank` 或历史包仍启用；停用/移除旧 bundle。
 - **计数/设置没继承**：本地键带包名前缀，重命名包（历史上 `fatfish-duty` → `dafeiyucompany`
   → `dafeiyu-companionship`）后旧 `localStorage` 不会自动迁移；需要时手工清掉旧键。
-- **右键菜单位置异常**：composer 所在的 `.composerSeat` 带 `will-change: transform`，所以
-  菜单必须用 `createPortal` 到 `document.body`；若删掉 portal，fixed 菜单会相对输入框区域定位。
+- **位置不对/压在输入框上**：舞台依赖 `[data-composer-seat]` 和 `[data-composer-dock]` 这两个
+  宿主 DOM 标记。DSH 改版若去掉它们，组件会退回 dock 内联显示（输入框下方）。此时按新版 DOM
+  调整 `src/component.js` 的 `measure()` 选择器并重新构建。
+- **右键菜单/舞台位置异常**：composer 所在的 `.composerSeat` 带 `will-change: transform`，所以
+  舞台和菜单都必须 `createPortal` 到 `document.body`；若删掉 portal，fixed 元素会相对输入框区域定位。
 - **`node --check` / JSON 失败**：`client.js` 是 `scripts/build.py` 生成的单文件，改完 `src/`
   要重新运行 `python scripts/build.py`；`locale/*.json` 与 `src/dict.*.json` 必须是合法 UTF-8 JSON。
 
@@ -173,15 +184,15 @@ node --check client.js
 - 已通过：`node --check`（`client.js`、`src/helpers.js`、`src/component.js`）、
   `package.json` 与 `locale/*.json` 解析、zh/en 界面词典 94 个键集合一致、
   辅助函数单测（任务分类、Turn 失败判定、计时格式化、阶段）、图标 PNG 签名与 256×256 尺寸。
-- 已通过：`dsh-dafeiyu-companionship-0.1.0.tgz` 用 pnpm 11.28.5 在临时目录安装验证；
-  Release `v0.1.0` 只上传该 `.tgz` 和 `SHA256SUMS.txt`。
-- 已通过：在 `desktop` profile 安装 `dsh-dafeiyu-companionship@0.1.0`；profile 的 `package.json` 与
+- 已通过：`dsh-dafeiyu-companionship-0.2.0.tgz` 用 pnpm 11.28.5 在临时目录安装验证；
+  Release `v0.2.0` 只上传该 `.tgz` 和 `SHA256SUMS.txt`。
+- 已通过：在 `desktop` profile 安装 `dsh-dafeiyu-companionship@0.2.0`；profile 的 `package.json` 与
   `node_modules` junction 指向本目录；历史包 `dsh-dafeiyucompany`、`@local/dsh-fatfish-duty` 已从
   依赖/bundle 选择中移除，`@local/dsh-fatfish-tank` 保持停用。
 - 尚未验证：实际渲染外观、点击/右键/键盘交互、待机循环与定时器表现（当前环境没有浏览器控制或
   截图通路）；安装器提示需要重启 DSH 才能以最新代码完整生效，当前运行页仍保留重启前已加载的
   旧模块，不能把它当作新包的运行证据。重启后建议重点看：
-  输入框下方布局是否与旁边的 usage 胶囊协调、右键菜单/`⋯` 菜单位置、英文文案截断、
+  输入框上方悬浮位置、右键菜单/`⋯` 菜单位置、英文文案截断、
   `conversation.composer.dock` 中 `id: dafeiyu-companionship`（order 4）的槽位是否 active。
 
 ## 授权

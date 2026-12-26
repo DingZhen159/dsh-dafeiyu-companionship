@@ -440,6 +440,24 @@
 @media (max-width: 1000px) {
   .dsh-fd-text { flex-basis: 122px; width: 122px; }
 }
+.dsh-fd-root[data-floating='true'] {
+  z-index: 30;
+  pointer-events: none;
+  max-width: calc(100vw - 32px);
+}
+.dsh-fd-root[data-floating='true'] .dsh-fd-pet,
+.dsh-fd-root[data-floating='true'] .dsh-fd-feed,
+.dsh-fd-root[data-floating='true'] .dsh-fd-more {
+  pointer-events: auto;
+}
+.dsh-fd-root[data-floating='true'] .dsh-fd-text {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 56px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--dsw-alias-bg-base) 86%, transparent);
+}
 @media (prefers-reduced-motion: reduce) {
   .dsh-fd-root *,
   .dsh-fd-menu * { animation: none !important; transition: none !important; }

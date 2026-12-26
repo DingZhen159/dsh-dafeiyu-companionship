@@ -61,9 +61,72 @@ function FatFishDuty(props) {
   const menuRef = useRef(null)
   const menuReturnRef = useRef(null)
   const menuOpenRef = useRef(false)
+  const markerRef = useRef(null)
+  const [anchor, setAnchor] = useState(null)
   statusRef.current = status
   outcomeRef.current = outcome
   activeRef.current = running || pending
+
+  useLayoutEffect(() => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return undefined
+    let raf = 0
+    const measure = () => {
+      const marker = markerRef.current
+      const seat = marker && typeof marker.closest === 'function'
+        ? marker.closest('[data-composer-seat]')
+        : null
+      if (!seat) {
+        setAnchor(null)
+        return
+      }
+      const r = seat.getBoundingClientRect()
+      const vh = window.innerHeight || document.documentElement.clientHeight || 0
+      if (r.width < 120 || r.height < 24 || vh <= 0) {
+        setAnchor(null)
+        return
+      }
+      const inset = Math.round(Math.min(28, Math.max(8, r.width * 0.03)))
+      const maxWidth = Math.round(Math.max(220, Math.min(r.width - inset * 2, 520)))
+      const next = {
+        left: Math.round(r.left + inset),
+        bottom: Math.round(vh - r.top + 4),
+        maxWidth,
+      }
+      setAnchor(prev => (
+        prev
+        && prev.left === next.left
+        && prev.bottom === next.bottom
+        && prev.maxWidth === next.maxWidth
+          ? prev
+          : next
+      ))
+    }
+    const schedule = () => {
+      if (raf) return
+      raf = window.requestAnimationFrame(() => {
+        raf = 0
+        measure()
+      })
+    }
+    measure()
+    window.addEventListener('resize', schedule)
+    window.addEventListener('scroll', schedule, true)
+    const marker = markerRef.current
+    const seat = marker && typeof marker.closest === 'function'
+      ? marker.closest('[data-composer-seat]')
+      : null
+    let ro = null
+    if (seat && typeof ResizeObserver === 'function') {
+      ro = new ResizeObserver(schedule)
+      ro.observe(seat)
+    }
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf)
+      window.removeEventListener('resize', schedule)
+      window.removeEventListener('scroll', schedule, true)
+      if (ro) ro.disconnect()
+    }
+  }, [sessionId])
 
   function nextSpot(fields) {
     spotSeqRef.current += 1
@@ -803,6 +866,13 @@ function FatFishDuty(props) {
 
   const rootNode = h('div', {
     className: 'dsh-fd-root',
+    'data-floating': anchor != null ? 'true' : undefined,
+    style: anchor != null ? {
+      position: 'fixed',
+      left: anchor.left + 'px',
+      bottom: anchor.bottom + 'px',
+      maxWidth: anchor.maxWidth + 'px',
+    } : undefined,
     role: 'group',
     'aria-label': t('aria.group'),
     title: rootTitle,
@@ -838,9 +908,17 @@ function FatFishDuty(props) {
     'aria-atomic': 'true',
   }, liveText))
 
+  const markerNode = h('span', {
+    ref: markerRef,
+    'aria-hidden': 'true',
+    style: { display: 'none' },
+  })
   return h(Fragment, null,
     h('style', null, CSS),
-    rootNode,
+    markerNode,
+    anchor != null && typeof document !== 'undefined'
+      ? createPortal(rootNode, document.body)
+      : rootNode,
     menuNode && typeof document !== 'undefined'
       ? createPortal(menuNode, document.body)
       : menuNode)

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.0 — 2026-12-26
+
+- 修正位置：大肥鱼不再挤在输入框下方的 dock 行里，而是悬浮在输入框上方（`[data-composer-seat]`
+  上沿、左侧内缩 3%，最多 28px），与参考桌宠一致。
+- 实现：组件仍注册在 `conversation.composer.dock` 以取得 `useSessionStatus` / `useChat` /
+  `sessionId` 标准 props；可见舞台通过 `createPortal` 挂到 `document.body`，在 dock 里只留一个
+  `display:none` 的测量标记。用 `ResizeObserver` + resize/scroll 监听在窗口、侧栏、草稿高度
+  变化时重新锚定；没有 `[data-composer-seat]` 时退回 dock 内联显示。
+- 悬浮模式宽度跟随 composer 卡片（上限 520px），文本区自动收缩；给文本加半透明底以提高在
+  对话内容上方的可读性。
+- 英文/中文 meta 描述、README、DEVELOPMENT 与常见报错同步更新。
+
 ## 0.1.0 — 2026-12-26
 
 - 首次发布 `dsh-dafeiyu-companionship`（显示名 `dsh-companionship`）。

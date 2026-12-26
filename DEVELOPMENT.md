@@ -23,6 +23,9 @@
 - `client.js` 的模块 id 必须等于包名：`window.__ModuleLoader__.load({ id: 'dsh-dafeiyu-companionship', ... })`。
 - 显示名 `dsh-companionship` 来自 `locale/zh.json` / `locale/en.json` 的 `meta.title`。
 - 注册到 `conversation.composer.dock`，`id: dafeiyu-companionship`，`order: 4`。
+- 舞台本身通过 `createPortal` 挂到 `document.body`，`position: fixed` 锚定
+  `[data-composer-seat]` 上沿（左侧内缩 3%，最多 28px），所以视觉上浮在输入框上方；
+  组件在 dock 里只留下一个 `display:none` 的测量标记，不占用下方状态行。
 - `apply()` 注入：`slots`、`locale`、`uiSession`、`uiSession.sessionStatus`。
 - 组件从 slot 标准 props 取 `useSessionStatus`、`useChat`、`sessionId`。
 - 数据只在浏览器 `localStorage`，键前缀 `dsh-dafeiyu-companionship.`；没有网络请求，不写会话日志。
@@ -31,7 +34,9 @@
 ## 3. 兼容性要求
 
 - 需要 `conversation.composer.dock` slot、`useSessionStatus` 和 `useChat` 标准 props。
-- 需要宿主模块表提供 `react` 与 `react-dom`（`createPortal` 用于右键菜单）。
+- 需要宿主 DOM 保留 `[data-composer-seat]` 与 `[data-composer-dock]` 标记；缺失时舞台退回
+  dock 内联显示（输入框下方）。
+- 需要宿主模块表提供 `react` 与 `react-dom`（`createPortal` 用于舞台和右键菜单）。
 - 只在 DSH `0.3.0-rc.2` 的 `desktop` profile 实测；未声明 `engines.dsh`（不阻塞安装，旧/新版本在
   激活或渲染时暴露不兼容）。
 - 透明动作是 VP9 WebM：Chromium / Electron 可用；Safari 等不支持时回退静态 PNG + CSS 特效。
@@ -89,12 +94,13 @@ plugin_manager install_bundle target=D:\文档\deepseek-harness\dsh工作区\dsh
 - 图标 PNG 签名有效，256×256，104,467 字节。
 - `plugin_manager install_bundle` 成功写入 profile；profile `package.json` 与
   `node_modules` junction 指向 `dsh-dafeiyu-companionship`；旧名称包已移除。
-- `pnpm pack` 生成的 `dsh-dafeiyu-companionship-0.1.0.tgz` 在临时目录经 pnpm 11.28.5
-  安装通过（包名与版本 0.1.0）；tarball 内包含 `DEVELOPMENT.md`、`CHANGELOG.md`、`src/`、
+- `pnpm pack` 生成的 `dsh-dafeiyu-companionship-0.2.0.tgz` 在临时目录经 pnpm 11.28.5
+  安装通过（包名与版本 0.2.0）；tarball 内包含 `DEVELOPMENT.md`、`CHANGELOG.md`、`src/`、
   `scripts/`、`assets/`、`client.js` 等 24 个文件。
 - 未验证：实际浏览器渲染、点击/右键/键盘交互、待机循环与计时表现。当前环境没有浏览器控制或
   截图通路；安装器要求重启 DSH，且重启前页面仍持有旧模块。重启后应确认
-  `conversation.composer.dock` 中 `id: dafeiyu-companionship`（新包）active，并目测布局/菜单/英文截断。
+  `conversation.composer.dock` 中 `id: dafeiyu-companionship`（新包）active，舞台出现在
+  `[data-composer-seat]` 上沿，并目测菜单/英文截断。
 
 ## 6. 常见报错速查
 
@@ -110,13 +116,14 @@ plugin_manager install_bundle target=D:\文档\deepseek-harness\dsh工作区\dsh
 | 视频黑底/不显示 | 浏览器不支持透明 WebM | 自动回退 PNG；检查 `canPlayType` 与控制台 |
 | 状态没变化/一直“干活中” | `useChat` 取不到运行中调用或 `activity` 选择器返回不变 | 检查 DSH 的 ChatSnapshot 是否仍暴露 `legacy.runningCalls/partial` |
 | 投喂/统计不继承 | 重命名包导致 localStorage 前缀变化 | 旧键 `dsh-dafeiyucompany.*` / `dsh-fatfish-duty.*` 不迁移，手动清理即可 |
-| 菜单/文字挤到相邻胶囊 | 极窄视口下 dock 空间不足 | 宽度 ≤1240/1000 px 时文字区会收缩；仍挤则缩短窗口字体或旧插件占用 |
+| 舞台跑到输入框下方 | 宿主去掉了 `[data-composer-seat]`，组件退回 dock 内联显示 | 按新版 DOM 改 `component.js` 的 `measure()` 选择器并重建 |
+| 菜单/文字挤到相邻胶囊 | 极窄视口或旧版本仍把舞台放在 dock | 0.2.0 起舞台悬浮在输入框上方、不占 dock；确认已加载 0.2.0 |
 
 ## 7. 发布
 
 - GitHub：<https://github.com/DingZhen159/dsh-dafeiyu-companionship>
-- 版本：`0.1.0`
-- 安装包：`dsh-dafeiyu-companionship-0.1.0.tgz`（`pnpm pack` 生成，根目录 `package/`）
+- 版本：`0.2.0`
+- 安装包：`dsh-dafeiyu-companionship-0.2.0.tgz`（`pnpm pack` 生成，根目录 `package/`）
 - 校验：`SHA256SUMS.txt`（一行 SHA-256 + 两个空格 + 文件名）
 - Release 附件只放 `.tgz` 与 `SHA256SUMS.txt`；GUI 安装使用仓库源码目录或 Release 自动生成的
   `Source code (zip)`。
